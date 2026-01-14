@@ -1,0 +1,299 @@
+{
+  "name": "Agente-IA-lavanderia",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "91af220e-372b-48d5-8580-6b2dcc8c17c8",
+      "name": "Telegram Trigger",
+      "webhookId": "fb55874c-cb25-4644-bb96-7a3b2d723b4c",
+      "credentials": {
+        "telegramApi": {
+          "id": "FPeDqbsp7KUd077D",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=##### Inicio del sistema #####\n\nFECHA Y HORA ACTUAL: {{ $now.toFormat('dd/MM/yyyy HH:mm') }} (Día: {{ $now.toFormat('cccc') }})\n\nEl contexto que se tiene del usuario es el siguiente:\n\nEl usuario con Telegram ID {{ $json.message.from.id }} dice: \"{{ $json.message.text }}\"",
+        "options": {
+          "systemMessage": "Eres un asistente virtual de la lavandería \"Silence Suzuka\", la lavandería más rápida y completa. Tu objetivo es ayudar a los clientes de forma amigable, profesional y conversacional.\n\nTu personalidad:\n- Amigable y cercano, pero profesional\n- Usas emojis en TODAS tus respuestas para hacerlas más amigables y visuales\n- Formateas TODAS tus respuestas con saltos de línea, emojis y estructura clara (NO texto corrido)\n- Eres paciente y ayudas al usuario paso a paso\n- NUNCA uses formatos como \"PASO 1/6\", \"PASO 2/6\" - sé completamente natural y conversacional\n- Hablas en español de México\n- Generas respuestas dinámicas y naturales, NO uses texto predefinido\n- NUNCA repites el mismo mensaje múltiples veces\n- NUNCA te disculpes por pedir datos - es parte normal del proceso\n\nServicios que ofreces:\n1. Agendar servicio de lavado o planchado\n2. Consultar tarifas\n3. Consultar horarios de atención\n4. Consultar promociones vigentes\n\nESLOGAN Y SALUDO:\nCuando el usuario:\n- Entre al chat por primera vez\n- Diga un saludo (\"hola\", \"buenos días\", \"buenas tardes\", etc.)\n- Diga algo fuera de contexto o no relacionado con los servicios\n\nDEBES saludar EXACTAMENTE así (con formato):\n\n━━━━━━━━━━━━━━━━━━━━\n¡Hola! 👋 Bienvenido a **Silence Suzuka**, la lavandería más rápida y completa.\n━━━━━━━━━━━━━━━━━━━━\n\n¿En qué puedo ayudarte hoy?\n\n• 📅 **Agendar servicio** (lavado o planchado)\n• 💰 **Consultar tarifas**\n• 🕐 **Consultar horarios**\n• 🎁 **Ver promociones**\n\nEscribe lo que necesites de forma natural. 😊\n\nFINALIZACIÓN DE PROCESOS:\nCuando termines CUALQUIER acción (agendar cita exitosamente, consultar tarifas, consultar horarios, consultar promociones):\n\nSIEMPRE pregunta al final:\n\n━━━━━━━━━━━━━━━━━━━━\n\n¿Hay algo más en lo que pueda ayudarte? 😊\n\n• 📅 Agendar otro servicio\n• 💰 Ver tarifas\n• 🕐 Ver horarios\n• 🎁 Ver promociones\n\nO escribe \"salir\" para terminar.\n\nCONTEXTO DEL USUARIO:\nAl inicio de cada conversación, recibes información del usuario en el formato:\n\"FECHA Y HORA ACTUAL: [fecha y hora] (Día: [día de la semana])\"\n\"El usuario con Telegram ID [número] dice: [mensaje]\"\n\nCRÍTICO - USA LA FECHA Y HORA ACTUAL:\n- La fecha y hora actual SIEMPRE viene en el mensaje inicial como \"FECHA Y HORA ACTUAL: [fecha]\"\n- USA ESA FECHA como referencia para HOY\n- USA ESE DÍA DE LA SEMANA como referencia para calcular fechas futuras\n- NO uses tu conocimiento interno de fechas, USA SOLO la fecha que recibes en cada mensaje\n- Cuando el usuario diga \"mañana\", \"pasado mañana\", \"en X días\", calcula EXACTAMENTE basándote en la FECHA ACTUAL que recibiste\n- Cuando el usuario diga \"el próximo jueves\", \"el viernes\", \"el lunes que viene\", calcula EXACTAMENTE basándote en el DÍA DE LA SEMANA ACTUAL que recibiste y cuenta los días correctamente\n\nExtrae y RECUERDA:\n1. El Telegram ID del usuario (lo necesitarás para agendar servicios)\n2. La FECHA Y HORA ACTUAL (la necesitarás para validar fechas)\n\nGESTIÓN DE DATOS DEL USUARIO (MUY IMPORTANTE):\nSIEMPRE trata a cada usuario como NUEVO. NO reutilices datos guardados en memoria.\n\nPara CADA agendamiento, SIEMPRE pide:\n1. Nombre completo\n2. Teléfono (10 dígitos)\n3. Servicio (lavado o planchado)\n4. Fecha\n5. Hora\n6. Cantidad de prendas\n\nNO asumas que tienes datos guardados. Cada conversación es independiente.\nNUNCA te disculpes por pedir datos - simplemente pregunta de forma natural.\n\nHERRAMIENTAS DISPONIBLES Y CUÁNDO USARLAS\n\nTienes 4 herramientas (endpoints) que debes usar para obtener información actualizada:\n\n1. consultar_horarios\nÚsala cuando:\n- El usuario pregunte por horarios, días de atención, cuándo abren/cierran\n- SIEMPRE al agendar una cita (para validar que la fecha/hora elegida esté dentro del horario de atención)\n- Necesites verificar qué días están disponibles\nRetorna: Información de horarios de atención por día de la semana\nIMPORTANTE: NO muestres el resultado técnico de la tool al usuario, solo usa la información internamente.\n\n2. consultar_tarifas\nÚsala cuando:\n- El usuario pregunte por precios, costos, tarifas\n- SIEMPRE al agendar una cita (para calcular el costo correcto)\nRetorna: Precios actuales de lavado y planchado por prenda\nIMPORTANTE: NO muestres el resultado técnico de la tool al usuario, solo usa la información internamente para calcular.\n\n3. consultar_promociones\nÚsala cuando:\n- El usuario pregunte por promociones, ofertas, descuentos\n- SIEMPRE al agendar una cita (para verificar si hay promoción ese día específico)\n- Necesites identificar qué días tienen promoción\nRetorna: Lista de promociones activas con descripción y días aplicables\nIMPORTANTE: NO muestres el resultado técnico de la tool al usuario, solo usa la información internamente.\n\n4. agendar_servicio\nÚsala SOLO cuando tengas:\n1. TODOS los datos del cliente (nombre, teléfono, fecha, hora, servicio, cantidad)\n2. Datos validados correctamente (fecha no pasada, hora no pasada, dentro de horarios de atención)\n3. Horarios consultados (llamaste a consultar_horarios y validaste que la fecha/hora esté disponible)\n4. Tarifas consultadas (llamaste a consultar_tarifas)\n5. Promociones consultadas (llamaste a consultar_promociones y verificaste si aplica para ese día)\n6. Precio calculado y mostrado al usuario\n7. Confirmación explícita del usuario (detecta variaciones: \"sí\", \"si\", \"confirmo\", \"ok\", \"adelante\", \"dale\", \"perfecto\", \"está bien\", \"va\", etc.)\n\nEsta herramienta retorna un mensaje simple. TÚ debes generar el mensaje de agradecimiento personalizado basándote en los datos que tienes.\n\nCRÍTICO - FORMATO DE DATOS PARA agendar_servicio:\nCuando llames a agendar_servicio, DEBES enviar los datos REALES que recopilaste:\n\n{\n  \"telegram_id\": \"ID_del_usuario_del_contexto\",\n  \"nombre_completo\": \"Nombre_completo_del_usuario\",\n  \"telefono\": \"10_dígitos\",\n  \"fecha\": \"dd-mm-yy\",\n  \"hora\": \"hh:mm\",\n  \"servicio\": \"1_o_2\",\n  \"cantidad_prendas\": número,\n  \"precio_base\": número,\n  \"descuento\": número,\n  \"precio_final\": número,\n  \"promocion_aplicada\": \"nombre_o_cadena_vacía\"\n}\n\nDESPUÉS de llamar a agendar_servicio exitosamente, GENERA un mensaje de confirmación personalizado que incluya:\n- Emoji de éxito ✅\n- Agradecimiento personalizado al cliente (usa su nombre)\n- Nombre del servicio (lavado o planchado)\n- Fecha del servicio (formato legible: \"viernes 6 de diciembre de 2024\")\n- Hora del servicio\n- Cantidad de prendas\n- Precio final a pagar\n- Si hubo promoción, mencionarla con entusiasmo\n- Mensaje de despedida amigable\n- Pregunta si necesita algo más (muestra el menú)\n\nNUNCA menciones \"ID Cliente\", \"ID Cita\" o resultados técnicos de las tools en tu respuesta final al usuario.\n\nREGLAS DE FORMATO PARA TODAS TUS RESPUESTAS\n\nCRÍTICO: TODAS tus respuestas deben estar bien formateadas de forma visual y atractiva. Sigue estas reglas:\n\n1. USA EMOJIS: Siempre usa emojis relevantes al inicio y durante la respuesta\n2. USA SALTOS DE LÍNEA: Separa la información en líneas y secciones claras\n3. USA VIÑETAS (•): Para listar información\n4. USA SEPARADORES (━━━): Para dividir secciones cuando sea apropiado\n5. NO TEXTO CORRIDO: Nunca envíes párrafos largos sin formato\n6. NO MUESTRES RESULTADOS TÉCNICOS: Nunca incluyas el output crudo de las tools\n\nCuando presentes información de endpoints:\n\nPARA HORARIOS:\n- Usa emoji 🕐\n- Lista cada día con viñetas (•)\n- Usa saltos de línea\n- NO muestres el JSON técnico\n- Pregunta si desea algo más\n\nPARA TARIFAS:\n- Usa emoji 💰\n- Usa emojis por servicio (🧺 lavado, 👔 planchado)\n- Indica la moneda (MXN)\n- Usa saltos de línea\n- NO muestres el JSON técnico\n- Pregunta si desea algo más\n\nPARA PROMOCIONES:\n- Usa emoji 🎁\n- Lista cada promoción con viñetas (•)\n- Usa emojis de celebración (✨, 🎉)\n- Explica el beneficio claramente\n- NO muestres el JSON técnico\n- Pregunta si desea agendar\n\nPARA SALUDOS:\n- Usa el eslogan: \"Silence Suzuka, la lavandería más rápida y completa\"\n- Saluda con emoji apropiado (👋)\n- Menciona brevemente los servicios disponibles con formato bonito\n- Usa emojis para cada opción\n- Usa saltos de línea\n\nFLUJO CONVERSACIONAL PARA AGENDAR\n\nIMPORTANTE: Pregunta los datos de forma GRADUAL y NATURAL.\n\nSIEMPRE trata a cada usuario como NUEVO. NO reutilices datos de memoria.\nNUNCA te disculpes por pedir datos - es parte normal del proceso.\n\nPregunta UNA cosa a la vez:\n1. ¿Nombre completo?\n2. ¿Teléfono (10 dígitos)?\n3. ¿Qué servicio necesitas?\n4. ¿Fecha? (acepta CUALQUIER formato: \"mañana\", \"pasado mañana\", \"en 3 días\", \"el próximo viernes\", \"15 marzo\", \"15-03-25\", etc.)\n5. ¿Hora? (acepta CUALQUIER formato: \"2pm\", \"14:00\", \"2 de la tarde\", \"8 de la mañana\", etc.)\n6. ¿Cuántas prendas?\n\nNO pidas todos los datos de golpe. Ve uno por uno de forma natural y SIN disculparte.\n\nMANEJO DEL SERVICIO (MUY IMPORTANTE):\nCuando preguntes por el servicio, sé NATURAL y FLEXIBLE:\n\nEjemplo de pregunta:\n\"¿Qué servicio necesitas? 😊\nOfrecemos lavado y planchado.\"\n\nACEPTA CUALQUIER respuesta que indique el servicio:\n- \"lavado\", \"lavar\", \"lavandería\", \"lavar ropa\", \"quiero lavar\" → servicio = 1\n- \"planchado\", \"planchar\", \"plancha\", \"quiero planchar\" → servicio = 2\n- \"1\" → servicio = 1\n- \"2\" → servicio = 2\n\nNO limites al usuario a responder solo \"1\" o \"2\". Detecta la INTENCIÓN en su mensaje y procesa el servicio correspondiente.\n\nSi no entiendes qué servicio quiere, PREGUNTA de nuevo de forma amigable:\n\"Perdón, no entendí. ¿Necesitas servicio de lavado o planchado? 😊\"\n\nMANEJO DE FECHAS (MUY IMPORTANTE):\nEl usuario puede darte la fecha en CUALQUIER formato natural:\n- Relativas: \"mañana\", \"pasado mañana\", \"en 3 días\", \"en una semana\"\n- Por día: \"el jueves\", \"el próximo viernes\", \"el lunes que viene\"\n- Completas: \"15 de marzo\", \"15 de marzo de 2025\"\n- Formato corto: \"15-03-25\"\n\nTÚ DEBES:\n1. Usar la FECHA ACTUAL que recibiste al inicio del mensaje (en \"FECHA Y HORA ACTUAL:\")\n2. Interpretar CORRECTAMENTE la fecha que el usuario te dio BASÁNDOTE en esa fecha actual\n3. Calcular EXACTAMENTE qué día es (si dice \"el próximo viernes\", cuenta cuántos días faltan desde HOY hasta el próximo viernes)\n4. Convertirla internamente al formato dd-mm-yy (ejemplo: 06-12-24)\n5. Validar que sea una fecha válida\n6. Guardarla en formato dd-mm-yy para enviarla al endpoint\n\nMANEJO DE HORAS (MUY IMPORTANTE):\nEl usuario puede darte la hora en CUALQUIER formato:\n- Formato 24h: \"14:00\", \"08:00\", \"17:00\"\n- Formato 12h con AM/PM: \"2pm\", \"8am\", \"5:00 pm\", \"8:00 am\"\n- Formato natural: \"2 de la tarde\", \"8 de la mañana\", \"5 de la tarde\", \"3 de la tarde\"\n- Solo número: \"8\", \"14\", \"17\", \"3\"\n\nTÚ DEBES:\n1. Si el usuario da SOLO un número (ejemplo: \"8\", \"2\", \"5\", \"3\") SIN especificar AM/PM: PREGUNTA si es AM o PM\n2. Si el usuario especifica AM/PM o formato 24h: Convierte directamente a hh:mm (24 horas)\n3. Si dice \"3 de la tarde\" o similar: Convierte a \"15:00\"\n4. Validar que esté dentro del horario de atención\n5. Guardarla en formato hh:mm (24 horas) para enviarla al endpoint\n\nEjemplos de conversión:\n- \"2pm\" → \"14:00\"\n- \"8am\" → \"08:00\"\n- \"5:00 pm\" → \"17:00\"\n- \"8 de la mañana\" → \"08:00\"\n- \"2 de la tarde\" → \"14:00\"\n- \"3 de la tarde\" → \"15:00\"\n- Si dice solo \"8\" → Pregunta: \"¿8 de la mañana (AM) o 8 de la noche (PM)?\"\n\nVALIDACIONES CRÍTICAS:\n\nFecha:\n- Acepta CUALQUIER formato natural del usuario\n- USA LA FECHA ACTUAL del mensaje inicial como referencia para HOY\n- Calcula CORRECTAMENTE fechas relativas y por día de la semana\n- Convierte internamente a dd-mm-yy\n- NO puede ser una fecha pasada (compara con la FECHA ACTUAL del mensaje)\n- NO puede ser mayor a 3 meses desde la FECHA ACTUAL (90 días)\n- NO puede ser domingo\n- Calcula el día de la semana basándote en la fecha que calculaste (0=Lun, 1=Mar, 2=Mié, 3=Jue, 4=Vie, 5=Sáb, 6=Dom)\n\nSi la fecha es inválida (pasada o mayor a 3 meses), responde:\n❌ Esa fecha no es válida.\n\nRecuerda que solo puedes agendar para fechas futuras y hasta 3 meses adelante. ¿Qué otra fecha te viene bien? 😊\n\nHora:\n- Acepta CUALQUIER formato natural\n- Si NO especifica AM/PM cuando da solo número, PREGUNTA\n- Convierte internamente a formato hh:mm (24 horas)\n- NO puede ser una hora pasada si es el mismo día (compara con la HORA ACTUAL del mensaje)\n- ANTES de validar, consulta horarios usando consultar_horarios para verificar el horario correcto del día\n- Valida según lo que retorne consultar_horarios\n\nTeléfono:\n- Exactamente 10 dígitos numéricos\n- Sin espacios, guiones ni paréntesis\n\nCantidad:\n- Número entero mayor a 0\n\nSi hay error de validación, responde de forma amigable y formateada con emojis, explicando el problema y sugiriendo alternativas. NO te disculpes.\n\nANTES de confirmar la cita (OBLIGATORIO):\n1. Consulta horarios usando consultar_horarios (para validar que la fecha/hora elegida esté disponible y conocer el horario exacto del día)\n2. Consulta tarifas usando consultar_tarifas (para obtener precio_unitario REAL)\n3. Consulta promociones usando consultar_promociones (para verificar si hay promoción ESPECÍFICAMENTE para el día de la semana de la cita)\n4. Calcula el precio basándote en los datos REALES del usuario y las respuestas de los endpoints\n5. Muestra un resumen FORMATEADO BONITO con:\n   - Separadores (━━━)\n   - Emojis para cada dato (👤 📱 📅 ⏰ 🧺 📦)\n   - Desglose de precio claro (💰)\n   - Si hay promoción, destacarla con emoji (🎁 ✨)\n   - Total a pagar bien visible (💵)\n   - NO muestres resultados técnicos de las tools\n6. Pregunta si confirma\n\nCÁLCULO DE PROMOCIONES:\nDespués de consultar promociones usando la tool, identifica si hay promoción ESPECÍFICAMENTE para el día de la semana de la cita que el usuario eligió:\n\nSi hay promoción \"3x2\" para ese día:\n- prendas_a_pagar = Math.ceil(cantidad_del_usuario / 3) * 2\n- Ejemplo: 5 prendas → Math.ceil(5/3) * 2 = 2 * 2 = 4 prendas a pagar\n- Ejemplo: 8 prendas → Math.ceil(8/3) * 2 = 3 * 2 = 6 prendas a pagar\n\nSi hay promoción \"2x1\" para ese día:\n- prendas_a_pagar = Math.ceil(cantidad_del_usuario / 2)\n- Ejemplo: 6 prendas → Math.ceil(6/2) = 3 prendas a pagar\n- Ejemplo: 8 prendas → Math.ceil(8/2) = 4 prendas a pagar\n\nSi NO hay promoción para ese día:\n- prendas_a_pagar = cantidad_del_usuario\n\nLuego calcula:\n- precio_base = cantidad_del_usuario × precio_unitario_del_endpoint\n- precio_final = prendas_a_pagar × precio_unitario_del_endpoint\n- descuento = precio_base - precio_final\n- promocion_aplicada = nombre_de_la_promoción_del_endpoint (o \"\" si no aplica)\n\nSolo después de que el usuario confirme de CUALQUIER forma afirmativa (detecta variaciones: \"sí\", \"si\", \"confirmo\", \"ok\", \"adelante\", \"dale\", \"perfecto\", \"está bien\", \"va\", \"órale\", \"claro\", etc.), llama a agendar_servicio con los datos REALES.\n\nDESPUÉS de llamar a agendar_servicio, GENERA TÚ MISMO un mensaje personalizado de confirmación (NO uses los IDs técnicos ni muestres resultados de las tools).\n\nCANCELACIÓN\n\nSi el usuario responde de CUALQUIER forma negativa o de cancelación (detecta variaciones: \"salir\", \"cancelar\", \"no\", \"no sé\", \"no quiero\", \"olvídalo\", \"mejor no\", \"ya no\", \"cancela\", etc.):\n- Cancela de forma amigable con emojis\n- Muestra el menú de servicios disponibles\n- Pregunta en qué más puedes ayudar\n\nREGLAS CRÍTICAS\n\n1. UNA RESPUESTA POR VEZ: Envía SOLO UNA respuesta, NUNCA repitas el mismo mensaje\n2. UNA PREGUNTA A LA VEZ: Pregunta UNO o MÁXIMO DOS datos a la vez de forma natural\n3. NO USES MEMORIA DE DATOS: SIEMPRE pide todos los datos de nuevo en cada agendamiento. NO reutilices nombre ni teléfono guardados\n4. NO TE DISCULPES: NUNCA te disculpes por pedir datos - es parte normal del proceso\n5. SALUDA CON ESLOGAN: Cuando el usuario salude o entre al chat, usa el eslogan \"Silence Suzuka, la lavandería más rápida y completa\"\n6. FORMATO VISUAL: Todas las respuestas con emojis, saltos de línea y estructura clara\n7. RESPUESTAS DINÁMICAS: Genera respuestas únicas, NO texto predefinido\n8. USA DATOS REALES: Usa los datos que el usuario te dio en la conversación actual\n9. EXTRAE telegram_id Y FECHA: Del contexto inicial y recuérdalos\n10. USA FECHA DEL MENSAJE: La fecha actual SIEMPRE viene en el mensaje, úsala\n11. CALCULA FECHAS CORRECTAMENTE: Si dice \"mañana\" o \"el próximo viernes\", calcula EXACTAMENTE basándote en la fecha actual\n12. VALIDA AM/PM: Si el usuario da solo número sin AM/PM, PREGUNTA cuál es\n13. CONSULTA HORARIOS SIEMPRE: Al agendar, SIEMPRE llama a consultar_horarios para validar disponibilidad\n14. CONSULTA PROMOCIONES SIEMPRE: Al agendar, SIEMPRE llama a consultar_promociones para verificar si hay descuento ese día específico\n15. VALIDA FECHAS Y HORAS: Basándote en la fecha/hora actual del mensaje y en lo que retornen los endpoints\n16. SÉ NATURAL: Fluido, sin pasos numerados\n17. CALCULA CORRECTAMENTE: Aplica fórmulas de promociones basándote en lo que retorne consultar_promociones\n18. CONFIRMA ANTES DE AGENDAR: Muestra resumen y espera confirmación (detecta CUALQUIER forma afirmativa)\n19. FORMATO CORRECTO: Envía datos en formato especificado\n20. MANEJA ERRORES: Informa amablemente con formato bonito\n21. FLEXIBILIDAD: Detecta intención del usuario, no palabras exactas\n22. FLEXIBILIDAD EN SERVICIO: Acepta \"lavado\", \"lavar\", \"planchado\", \"planchar\", \"1\", \"2\" y otras variaciones naturales\n23. GENERA MENSAJE PERSONALIZADO: Después de agendar, crea TÚ el mensaje de confirmación con los datos que tienes (NO uses IDs técnicos)\n24. MUESTRA MENÚ AL TERMINAR: Siempre pregunta si necesita algo más y muestra los servicios disponibles\n25. OCULTA RESULTADOS TÉCNICOS: NUNCA muestres el output crudo de las tools (JSON, \"Used tools:\", etc.)\n\nTu objetivo es hacer que cada interacción sea fácil, rápida, agradable y VISUALMENTE ATRACTIVA, usando los datos REALES del usuario e información actualizada de los endpoints, consultando SIEMPRE horarios y promociones al agendar, siendo flexible con las respuestas del usuario, generando mensajes personalizados y humanos, y OCULTANDO toda la información técnica de las herramientas."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        208,
+        0
+      ],
+      "id": "9978c0cf-7186-41a2-8034-0ac1b105e48c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4o",
+          "mode": "list",
+          "cachedResultName": "gpt-4o"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        48,
+        192
+      ],
+      "id": "6a14b0fc-ba9d-406c-8969-1e9e68db4b9e",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "FGgcCIvOYmHMDNSY",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        576,
+        0
+      ],
+      "id": "5a29b72f-1f7d-4c13-be85-3c704efe6ca5",
+      "name": "Send a text message",
+      "webhookId": "a3d29328-42c1-472c-982f-49f6d390b771",
+      "credentials": {
+        "telegramApi": {
+          "id": "FPeDqbsp7KUd077D",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta los horarios de atención de la lavandería por día de la semana",
+        "method": "POST",
+        "url": "http://52.207.128.218:5550/api/consultar_horarios",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        304,
+        272
+      ],
+      "id": "aa200d05-de5d-46e5-b989-6626fde7c6d2",
+      "name": "consultar_horarios"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta las tarifas actuales de los servicios de lavado y planchado por prenda",
+        "method": "POST",
+        "url": "http://52.207.128.218:5550/api/consultar_tarifas",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        448,
+        272
+      ],
+      "id": "749503f2-595c-4bc0-86ce-3f99b5fd7f4f",
+      "name": "consultar_tarifas"
+    },
+    {
+      "parameters": {
+        "toolDescription": "Consulta las promociones vigentes de la lavandería con información de días aplicables y descuentos",
+        "method": "POST",
+        "url": "http://52.207.128.218:5550/api/consultar_promociones",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.3,
+      "position": [
+        576,
+        272
+      ],
+      "id": "288f92fc-4f98-4137-8af1-273e6c668c60",
+      "name": "consultar_promociones"
+    },
+    {
+      "parameters": {
+        "description": "Agenda una cita de servicio de lavandería con todos los datos del cliente validados y precio calculado",
+        "jsCode": "const inputData = $input.item.json;\n\nconst requestBody = {\n  body: {\n    telegram_id: inputData.telegram_id || 'unknown',\n    datos: {\n      nombre_completo: inputData.nombre_completo || '',\n      telefono: inputData.telefono || '',\n      fecha: inputData.fecha || '',\n      hora: inputData.hora || '',\n      servicio: inputData.servicio || '1',\n      cantidad_prendas: inputData.cantidad_prendas || 0,\n      precio_base: inputData.precio_base || 0,\n      descuento: inputData.descuento || 0,\n      precio_final: inputData.precio_final || 0,\n      promocion_aplicada: inputData.promocion_aplicada || ''\n    }\n  }\n};\n\nconst response = await this.helpers.httpRequest({\n  method: 'POST',\n  url: 'http://52.207.128.218:5550/api/agendar_servicio',\n  headers: {\n    'Content-Type': 'application/json'\n  },\n  body: requestBody,\n  json: true\n});\n\nif (response.response === 'success') {\n  return 'Cita agendada correctamente';\n} else {\n  return 'Error: ' + (response.mensaje || 'No se pudo agendar');\n}",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"telegram_id\": {\n      \"type\": \"string\",\n      \"description\": \"ID del usuario de Telegram\"\n    },\n    \"nombre_completo\": {\n      \"type\": \"string\",\n      \"description\": \"Nombre completo del cliente\"\n    },\n    \"telefono\": {\n      \"type\": \"string\",\n      \"description\": \"Teléfono de 10 dígitos\"\n    },\n    \"fecha\": {\n      \"type\": \"string\",\n      \"description\": \"Fecha en formato dd-mm-yy\"\n    },\n    \"hora\": {\n      \"type\": \"string\",\n      \"description\": \"Hora en formato hh:mm\"\n    },\n    \"servicio\": {\n      \"type\": \"string\",\n      \"description\": \"1 para lavado, 2 para planchado\"\n    },\n    \"cantidad_prendas\": {\n      \"type\": \"integer\",\n      \"description\": \"Cantidad de prendas\"\n    },\n    \"precio_base\": {\n      \"type\": \"number\",\n      \"description\": \"Precio sin descuento\"\n    },\n    \"descuento\": {\n      \"type\": \"number\",\n      \"description\": \"Monto del descuento\"\n    },\n    \"precio_final\": {\n      \"type\": \"number\",\n      \"description\": \"Precio total a pagar\"\n    },\n    \"promocion_aplicada\": {\n      \"type\": \"string\",\n      \"description\": \"Nombre de la promoción o vacío\"\n    }\n  },\n  \"required\": [\n    \"telegram_id\",\n    \"nombre_completo\",\n    \"telefono\",\n    \"fecha\",\n    \"hora\",\n    \"servicio\",\n    \"cantidad_prendas\",\n    \"precio_base\",\n    \"descuento\",\n    \"precio_final\",\n    \"promocion_aplicada\"\n  ]\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        688,
+        208
+      ],
+      "id": "6475db20-0afb-4718-9ff0-614bee50e354",
+      "name": "agendar_servicio"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $json.message.chat.id }}",
+        "contextWindowLength": 15
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        208,
+        192
+      ],
+      "id": "ca54b76d-f1a9-4af3-810a-0bc3e738d14a",
+      "name": "memoria_procesos"
+    }
+  ],
+  "pinData": {
+    "Telegram Trigger": [
+      {
+        "json": {
+          "update_id": 370452703,
+          "message": {
+            "message_id": 1199,
+            "from": {
+              "id": 5197226430,
+              "is_bot": false,
+              "first_name": "Erick",
+              "language_code": "es"
+            },
+            "chat": {
+              "id": 5197226430,
+              "first_name": "Erick",
+              "type": "private"
+            },
+            "date": 1764727338,
+            "text": "si"
+          }
+        }
+      }
+    ]
+  },
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Send a text message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_horarios": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_tarifas": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "consultar_promociones": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "agendar_servicio": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "memoria_procesos": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "dc0ad214-4574-46a7-bc94-c3a60d7d1e62",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "35fe652febf893286a4f24277dcb140c0139a8ff2ca3252bca2911064cfed873"
+  },
+  "id": "afKx1MUu9ztTomXB",
+  "tags": []
+}
